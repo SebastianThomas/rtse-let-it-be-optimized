@@ -19,7 +19,7 @@ Open [the audience view](http://localhost:3030/1) on the projector and [the pres
 | `npm run dev` | Start Slidev with live editing on localhost |
 | `npm run check` | Type-check the project’s Vue and TypeScript |
 | `npm run build` | Compile the audience view, presenter console and overview into `dist/` |
-| `npm run build:public` | Compile the public edition without speaker notes or presenter-only slides |
+| `npm run build:public` | Compile the public edition with the presenter console, notes and internal slides excluded |
 | `npm run present` | Serve the existing build locally and open the presenter console |
 | `npm run preview` | Serve the existing build locally without opening a browser |
 | `npm run export` | Write `exports/seminar.pdf`, one page per numbered slide |
@@ -29,7 +29,7 @@ For the talk, run `npm run build` followed by `npm run present`. Open `/1` on th
 
 ## GitHub Actions and homelab deployment
 
-One nginx image contains two static builds of the same commit. [The public deck](https://let-it-be-optimized.sthomas.ch/) serves the notes-free edition on port 8080. [The presenter console](https://libo-presenter.sthomas.ch/presenter/1) serves the full edition on port 8081 behind HTTPS and a username and password. Use `/1` and `/presenter/1` on the presenter host in the same browser profile when you need both windows to sync. The public host supports independent browsing. Live audience follow-along would use a separate session service.
+One Kubernetes Deployment runs one nginx image containing two static builds of the same commit. [The public deck](https://let-it-be-optimized.sthomas.ch/) serves slides for independent browsing on port 8080. [The presenter console](https://libo-presenter.sthomas.ch/presenter/1) serves the full edition on port 8081 behind HTTPS and a username and password. Use `/1` and `/presenter/1` on the presenter host in the same browser profile when you need both windows to sync. Live audience follow-along would use a separate session service.
 
 - **Build** runs on branch pushes and pull requests. It type-checks the project, builds the image and checks both editions, including a direct slide URL and the presenter login.
 - **Build and deploy** runs on `v*` tags or manual dispatch. The selected commit must be in the default branch history. The workflow publishes `ghcr.io/<owner>/<repository>-presenter-private:sha-<commit>` for `linux/amd64` and `linux/arm64` using `GITHUB_TOKEN`. It replaces the single pod so both editions move to the new revision together, then checks the public HTTPS route, redirect and presenter authentication. Expect a brief interruption during a rollout.

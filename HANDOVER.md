@@ -6,11 +6,13 @@ Sebastian owns the story and code-edit decisions. The active manuscript is the s
 
 ## Public and presenter deployment
 
-The container holds both nginx editions of one commit. `let-it-be-optimized.sthomas.ch` serves the notes-free build and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the private `-presenter-private` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI, and the title and Summary slides link back to it.
+One Kubernetes Deployment runs an nginx image with both editions of one commit. `let-it-be-optimized.sthomas.ch` serves the public build with the presenter console and notes excluded, and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck and its assets behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the private `-presenter-private` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI. The title and Summary display the full URL of that entry after `Slides:`.
 
 All three DNS names resolved to the homelab. The next release needs the read-only GHCR pull token and presenter login hash in the `production` environment. The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See the README for setup.
 
 Locally verified the authenticated presenter and assets, public note removal, `presenterOnly` filtering for both page and import frontmatter, presenter-origin sync and the sample bcrypt login. Both refreshed PDFs have clickable seminar links on slides 1 and 40, and the Astro build includes the DOI link in the seminar entry.
+
+After disabling the public presenter console, rebuilt the combined image and verified public presenter and notes URLs return 404, private routes and assets require login, and authenticated presenter clicks sync forward and backward to the projector. Chromium and both PDF exports verified the complete `Slides:` link.
 
 The release workflow resolves `GHCR_PULL_USERNAME` from the `production` secret first and falls back to the environment variable. The credential check, registry login and cluster pull secret use that same value.
 
