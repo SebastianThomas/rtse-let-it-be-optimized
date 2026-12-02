@@ -28,6 +28,6 @@ defineProps<{
       </div>
     </div>
     <img v-if="logo" class="title-logo" :src="logo" :alt="logoAlt || ''">
-    <a v-if="seminarLink" class="seminar-page-link" :href="seminarLink">Seminar page</a>
+    <a v-if="seminarLink" class="seminar-page-link" :href="seminarLink">Slides: {{ seminarLink }}</a>
   </main>
 </template>

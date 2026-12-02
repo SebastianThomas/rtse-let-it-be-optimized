@@ -43,7 +43,7 @@ jobs:
 
       - name: Determine package name
         id: registry
-        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter" >> "$GITHUB_OUTPUT"
+        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private" >> "$GITHUB_OUTPUT"
 
       - name: Reject a publicly readable release package
         env:
@@ -55,8 +55,12 @@ jobs:
             https://ghcr.io/token)
           case "$status" in
             401|403|404) ;;
+            200)
+              echo "::error::GHCR allowed an anonymous pull token for $REPOSITORY. Publish this image to a fresh private package."
+              exit 1
+              ;;
             *)
-              echo "::error::Expected a private or new GHCR package. Anonymous token request returned $status."
+              echo "::error::Could not verify private access for $REPOSITORY. GHCR returned HTTP $status."
               exit 1
               ;;
           esac
@@ -89,6 +93,8 @@ jobs:
     environment:
       name: production
       url: https://let-it-be-optimized.sthomas.ch
+    env:
+      GHCR_PULL_USERNAME: ${{ secrets.GHCR_PULL_USERNAME || vars.GHCR_PULL_USERNAME }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -96,7 +102,6 @@ jobs:
 
       - name: Check presenter and registry credentials
         env:
-          GHCR_PULL_USERNAME: ${{ vars.GHCR_PULL_USERNAME }}
           GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
           PRESENTER_HTPASSWD: ${{ secrets.PRESENTER_HTPASSWD }}
         run: |
@@ -110,7 +115,7 @@ jobs:
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
-          username: ${{ vars.GHCR_PULL_USERNAME }}
+          username: ${{ env.GHCR_PULL_USERNAME }}
           password: ${{ secrets.GHCR_PULL_TOKEN }}
 
       - name: Verify the cluster pull credentials
@@ -135,7 +140,6 @@ jobs:
 
       - name: Configure the cluster's private GHCR pull
         env:
-          GHCR_PULL_USERNAME: ${{ vars.GHCR_PULL_USERNAME }}
           GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
         run: |
           set -euo pipefail
