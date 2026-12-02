@@ -6,11 +6,15 @@ Sebastian owns the story and code-edit decisions. The active manuscript is the s
 
 ## Public and presenter deployment
 
-The container holds both nginx editions of one commit. `let-it-be-optimized.sthomas.ch` serves the notes-free build and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the private `-presenter` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI, and the title and Summary slides link back to it.
+The container holds both nginx editions of one commit. `let-it-be-optimized.sthomas.ch` serves the notes-free build and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the private `-presenter-private` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI, and the title and Summary slides link back to it.
 
 All three DNS names resolved to the homelab. The next release needs the read-only GHCR pull token and presenter login hash in the `production` environment. The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See the README for setup.
 
 Locally verified the authenticated presenter and assets, public note removal, `presenterOnly` filtering for both page and import frontmatter, presenter-origin sync and the sample bcrypt login. Both refreshed PDFs have clickable seminar links on slides 1 and 40, and the Astro build includes the DOI link in the seminar entry.
+
+The release workflow resolves `GHCR_PULL_USERNAME` from the `production` secret first and falls back to the environment variable. The credential check, registry login and cluster pull secret use that same value.
+
+The original `-presenter` package was anonymously readable, so the release workflow now uses a fresh `-presenter-private` package and rejects anonymous pull access before publishing. The existing versions in the public package still need review and cleanup by the owner.
 
 ## Rehearsal route
 
