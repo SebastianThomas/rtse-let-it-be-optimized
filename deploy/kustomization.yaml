@@ -6,4 +6,5 @@ resources:
   - deployment.yaml
   - service.yaml
   - httproute.yaml
+  - presenter-route.yaml
   - redirect.yaml
