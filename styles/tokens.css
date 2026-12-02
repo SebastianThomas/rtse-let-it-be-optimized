@@ -1,0 +1,48 @@
+@import '@fontsource/carlito/latin-400.css';
+@import '@fontsource/carlito/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+
+/* Use Carlito’s plain rho in prose and code without changing the other glyphs. */
+@font-face {
+  font-family: 'Seminar Rho';
+  src: url('@fontsource/carlito/files/carlito-greek-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+03C1;
+}
+
+@font-face {
+  font-family: 'Seminar Rho Mono';
+  src: url('@fontsource/carlito/files/carlito-greek-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+03C1;
+  size-adjust: 118%; /* Match IBM Plex Mono’s 0.6em character width. */
+}
+
+:root {
+  --paper: #fff;
+  --ink: #151b1f;
+  --secondary: #465762;
+  --blue: #1a74ae;
+  --blue-ink: #155d8c;
+  --blue-wash: #eef5f9;
+  --velvet: #721e32;
+  --velvet-light: #a33b50;
+  --velvet-shadow: #380f20;
+  --curtain-duration: 1650ms;
+  --rule: #c4d3db;
+  --sans: 'Seminar Rho', 'Carlito', sans-serif;
+  --mono: 'Seminar Rho Mono', 'IBM Plex Mono', monospace;
+  --gutter: 72px;
+  --top: 68px;
+  --body-size: 36px;
+  --heading-size: 64px;
+  --small-size: 24px;
+  --label-size: 19px;
+  --code-size: 36px;
+  --slidev-theme-primary: var(--blue);
+  --slidev-code-font-family: var(--mono);
+  --slidev-code-font-size: var(--code-size);
+  --slidev-code-line-height: 1.48;
+  --slidev-code-background: var(--blue-wash);
+  --slidev-transition-duration: 150ms;
+}

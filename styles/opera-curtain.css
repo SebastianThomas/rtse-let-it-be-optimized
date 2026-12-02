@@ -1,0 +1,47 @@
+/* Vue applies these classes only when advancing from the title slide.
+   Going back uses the plain fade declared after `|` in the title frontmatter. */
+.opera-curtain-enter-active,
+.opera-curtain-leave-active {
+  transition: opacity var(--slidev-transition-duration) ease;
+}
+.opera-curtain-enter-from,
+.opera-curtain-leave-to { opacity: 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Keep the white cover behind the incoming scene for the entire crossfade. */
+  .opera-curtain-leave-active:has(.white-cover) {
+    animation: hold-opera-title var(--curtain-duration) both;
+  }
+
+  /* The photograph carries the fabric. The title sits behind it. */
+  .opera-curtain-enter-active:has(.opera-photo) {
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    transition: none;
+    animation: opera-scene var(--curtain-duration) linear both;
+
+    .opera-cloth { display: block; }
+  }
+}
+
+.opera-cloth {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes hold-opera-title { from, to { opacity: 1; } }
+
+@keyframes opera-scene {
+  0% { opacity: 0; }
+  17%, 100% { opacity: 1; }
+}
+
+.white-cover .title-band {
+  background: var(--paper);
+  color: var(--blue-ink);
+}

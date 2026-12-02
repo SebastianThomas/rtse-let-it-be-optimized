@@ -1,0 +1,8 @@
+⟨code:
+  let x5 = λ x0.
+    let x3 = λ x1.
+      let x2 = (60 + x1) in
+      x2 in
+    let x4 = (x3 x0) in
+    x4 in
+  x5⟩

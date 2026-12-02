@@ -1,0 +1,73 @@
+---
+layout: reading
+section: Optimization
+kicker: "§7"
+optional: true
+class: rule-listing
+clicks: 3
+---
+
+# Constant folding
+
+<div v-if="$clicks === 0 || $clicks >= 3" class="step-fade">
+
+<div class="listing-language">Scala</div>
+
+```scala
+def reflectSimp(σ: Store, k: Cont, γ: MCont)(using c: Cache): Expr ⇀ (Value, Store) =
+  case EBinOp(op, StaticConst(v1), StaticConst(v2), _) if Opt("rewriting") && !Opt("ps") =>
+    evalPrim(op, v1, v2) match
+      case VNum(i) => reflect(ENum(i), σ, k, γ)
+      case VBool(b) => reflect(EBool(b), σ, k, γ)
+```
+
+</div>
+
+<div v-if="$clicks === 1" class="step-fade">
+
+<div class="listing-language">Scala</div>
+
+```scala
+object StaticConst:
+  def unapply(e: Expr)(using c: Cache): Option[Value] =
+    e match
+      case ENum(i) => Some(VNum(i))
+      case EBool(b) => Some(VBool(b))
+      case EVar(x) if c.inv.contains(x) => StaticConst.unapply(c.inv(x))
+      case _ => None
+```
+
+</div>
+
+<div v-if="$clicks === 2" class="step-fade">
+
+<div class="listing-pair">
+<div>
+
+<div class="listing-language">λ₂<span class="listing-context">before</span></div>
+
+<<< @/snippets/theatre/V01Script.before.txt lambda2
+
+</div>
+<div>
+
+<div class="listing-language">λ₂<span class="listing-context">after</span></div>
+
+<<< @/snippets/theatre/V01Script.after.txt lambda2
+
+</div>
+</div>
+
+</div>
+
+<div v-if="$clicks >= 3" class="step-fade rule-reading">
+
+Prologue · 10 + 20 → 30 before the performance.
+
+Added primitive evaluation · recover constants directly or through the inverse cache.
+
+</div>
+
+<!--
+Pinned TwoCPSOpt.scala at 8b105035, lines 95–100, 87–93. 
+-->

@@ -1,0 +1,9 @@
+⟨code:
+  let x3 = λ x0.
+    let x2 = if x0
+    then
+      20
+    else
+      0 in
+    x2 in
+  x3⟩

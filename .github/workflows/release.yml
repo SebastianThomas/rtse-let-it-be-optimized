@@ -1,0 +1,115 @@
+name: Build and deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish_only:
+        description: Publish the image without deploying it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rtse-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.registry.outputs.repository }}@${{ steps.image.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release ancestry
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"; then
+            echo "::error::The release commit must be on the default branch history ($DEFAULT_BRANCH)."
+            exit 1
+          fi
+
+      - name: Determine package name
+        id: registry
+        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish the slide image
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.registry.outputs.repository }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+  deploy:
+    needs: publish
+    if: github.event_name != 'workflow_dispatch' || !inputs.publish_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://let-it-be-optimized.sthomas.ch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check anonymous registry access
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          if ! docker buildx imagetools inspect "$IMAGE" >/dev/null; then
+            echo "::error::The cluster needs anonymous pull access. Check that the GHCR package is public and reachable."
+            exit 1
+          fi
+
+      - uses: SebastianThomas/homelab-actions/headscale-connect@v1
+        with:
+          auth-key: ${{ secrets.TS_AUTHKEY }}
+          login-server: ${{ secrets.HEADSCALE_URL }}
+          ping: kube-cp-01
+
+      - uses: SebastianThomas/homelab-actions/kube-deploy@v1
+        with:
+          server: ${{ secrets.KUBE_API }}
+          ca: ${{ secrets.KUBE_CA }}
+          token: ${{ secrets.KUBE_TOKEN }}
+          namespace: rtse-let-it-be-optimized
+          manifests: deploy
+          image: ${{ needs.publish.outputs.image }}
+
+      - name: Check public HTTPS routes
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 5 --max-time 10 \
+            https://let-it-be-optimized.sthomas.ch/healthz
+          redirect=$(curl -fsS --retry 6 --retry-all-errors --retry-delay 5 --max-time 10 \
+            -o /dev/null -w '%{http_code} %{redirect_url}' 'https://libo.sthomas.ch/29?clicks=1')
+          if [ "$redirect" != '301 https://let-it-be-optimized.sthomas.ch/29?clicks=1' ]; then
+            echo "::error::Expected a permanent redirect to the same slide and click on the canonical host."
+            exit 1
+          fi

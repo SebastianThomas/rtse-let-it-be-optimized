@@ -1,0 +1,6 @@
+let x4 = λ x2.
+  let x3 = (60 + x2) in
+  x3 in
+let x5 = (30 + x0) in
+let x6 = (60 + x0) in
+let x7 = (x6 + x6) in

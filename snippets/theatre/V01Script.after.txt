@@ -1,0 +1,5 @@
+⟨code:
+  let x2 = λ x0.
+    let x1 = (30 + x0) in
+    x1 in
+  x2⟩

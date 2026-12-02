@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [
+      "vite/client",
+      "@slidev/types/client",
+      "node"
+    ],
+    "noUnusedLocals": true
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.vue"
+  ],
+  "exclude": [
+    "dist",
+    "exports",
+    "node_modules"
+  ],
+  "files": [
+    "node_modules/@slidev/client/shim.d.ts",
+    "node_modules/@slidev/client/shim-vue.d.ts"
+  ]
+}

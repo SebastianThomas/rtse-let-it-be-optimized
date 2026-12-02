@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rtse-let-it-be-optimized
+spec:
+  selector:
+    app.kubernetes.io/name: rtse-let-it-be-optimized
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,6 @@
+⟨code:
+  let x3 = λ x0.
+    let x1 = (10 + 20) in
+    let x2 = (x1 + x0) in
+    x2 in
+  x3⟩

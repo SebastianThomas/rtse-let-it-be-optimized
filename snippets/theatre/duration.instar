@@ -1,0 +1,14 @@
+fun@2(applause: Int@2) =>
+  fun@2(encore: Bool@2) =>
+    let prologue =
+      (10 +@2 20)
+      +@2 applause in
+    let chorus =
+      60 +@2 applause in
+    let extra = if@2 encore
+      then 20 +@2 applause
+      else 0 in
+    (
+      (prologue +@2
+        (chorus +@2 chorus))
+      +@2 extra)
