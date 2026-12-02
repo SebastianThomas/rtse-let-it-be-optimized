@@ -19,6 +19,7 @@ Open [the audience view](http://localhost:3030/1) on the projector and [the pres
 | `npm run dev` | Start Slidev with live editing on localhost |
 | `npm run check` | Type-check the project’s Vue and TypeScript |
 | `npm run build` | Compile the audience view, presenter console and overview into `dist/` |
+| `npm run build:public` | Compile the public edition without speaker notes or presenter-only slides |
 | `npm run present` | Serve the existing build locally and open the presenter console |
 | `npm run preview` | Serve the existing build locally without opening a browser |
 | `npm run export` | Write `exports/seminar.pdf`, one page per numbered slide |
@@ -28,10 +29,10 @@ For the talk, run `npm run build` followed by `npm run present`. Open `/1` on th
 
 ## GitHub Actions and homelab deployment
 
-The deployment serves the interactive Slidev build from nginx on port 8080. The image uses `--without-notes` and contains the static assets. nginx serves `index.html` for slide routes such as `/29` and exposes `/healthz` for Kubernetes probes. The audience can browse the hosted deck independently. Live cross-device follow-along and the forward limit would use a separate session service.
+One nginx image contains two static builds of the same commit. [The public deck](https://let-it-be-optimized.sthomas.ch/) serves the notes-free edition on port 8080. [The presenter console](https://libo-presenter.sthomas.ch/presenter/1) serves the full edition on port 8081 behind HTTPS and a username and password. Use `/1` and `/presenter/1` on the presenter host in the same browser profile when you need both windows to sync. The public host supports independent browsing. Live audience follow-along would use a separate session service.
 
-- **Build** runs on branch pushes and pull requests. It type-checks the project, builds the image and checks the running nginx container, including a direct slide URL.
-- **Build and deploy** runs on `v*` tags or manual dispatch. The selected commit must be in the default branch history. The workflow publishes `ghcr.io/<owner>/<repository>:sha-<commit>` for `linux/amd64` and `linux/arm64` using `GITHUB_TOKEN`. It then deploys the image digest, waits for the rollout and checks the public HTTPS route.
+- **Build** runs on branch pushes and pull requests. It type-checks the project, builds the image and checks both editions, including a direct slide URL and the presenter login.
+- **Build and deploy** runs on `v*` tags or manual dispatch. The selected commit must be in the default branch history. The workflow publishes `ghcr.io/<owner>/<repository>-presenter:sha-<commit>` for `linux/amd64` and `linux/arm64` using `GITHUB_TOKEN`. It replaces the single pod so both editions move to the new revision together, then checks the public HTTPS route, redirect and presenter authentication. Expect a brief interruption during a rollout.
 - [`deploy/`](deploy/) owns the namespace, Deployment, Service and HTTPRoutes. The workflow uses the existing `homelab-actions` Headscale and K3s deploy actions. The routes join the shared `traefik-gateway` in `kube-system`. `libo.sthomas.ch` issues an HTTP 301 to `let-it-be-optimized.sthomas.ch`, preserving the path and query string.
 
 ### First release
@@ -45,12 +46,16 @@ The deployment serves the interactive Slidev build from nginx on port 8080. The 
    | `KUBE_API` | Kubernetes API URL reachable over the tailnet |
    | `KUBE_CA` | Base64 cluster CA as stored in the deployer token Secret |
    | `KUBE_TOKEN` | Decoded deployer token |
+   | `GHCR_PULL_TOKEN` | GitHub PAT (classic) with `read:packages` for the private presenter image |
+   | `PRESENTER_HTPASSWD` | Complete `presenter:hash` line from `htpasswd -nB presenter`, which prompts for the browser login password |
 
-2. Run **Build and deploy** on the default branch with `publish_only` enabled. The first GHCR package is private by default. Set the package visibility to **Public** so K3s can pull it anonymously. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
-3. Point `let-it-be-optimized.sthomas.ch` and `libo.sthomas.ch` at the homelab’s public Traefik endpoint. Both names fit the shared `*.sthomas.ch` wildcard TLS certificate.
-4. Run **Build and deploy** with `publish_only` cleared, or release a `v*` tag from the default branch. Check the [presentation URL](https://let-it-be-optimized.sthomas.ch/) after the rollout.
+   Set the environment **variable** `GHCR_PULL_USERNAME` to the GitHub login that owns the pull token. The workflow creates the cluster pull secret and mounts the password hash into nginx. Use a distinct password for the presenter site.
 
-To try the public image locally, run `docker build -t rtse-slides:local .` and `docker run --rm -p 127.0.0.1:8080:8080 rtse-slides:local`. Open [slide 29](http://127.0.0.1:8080/29) to check a direct link. Inspect the manifests offline with `kubectl kustomize deploy`.
+2. Keep the `-presenter` GHCR package private. It contains both editions, including internal content. Use `publish_only` if you want to create the package and check pull access before deploying. Grant the pull-token owner read access when using a separate account. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+3. Point `let-it-be-optimized.sthomas.ch`, `libo.sthomas.ch` and `libo-presenter.sthomas.ch` at the homelab’s public Traefik endpoint. The shared `*.sthomas.ch` wildcard certificate covers all three.
+4. Run **Build and deploy** with `publish_only` cleared, or release a `v*` tag from the default branch. Open the presenter console and sign in after rollout.
+
+To try the public edition locally, run `docker build -t rtse-slides:local .` and `docker run --rm -p 127.0.0.1:8080:8080 rtse-slides:local`. To test the presenter edition, also publish port 8081 on localhost and mount a directory containing `htpasswd` at `/etc/nginx/presenter-auth` read-only. Inspect the manifests offline with `kubectl kustomize deploy`.
 
 ## Navigation and timing
 
@@ -83,6 +88,8 @@ optional: true
 footer: false
 ---
 ```
+
+For a presenter-only slide, add `presenterOnly: true` to its page or to the `src` entry in `slides.md`. Place internal slides after the public slides to keep public numbers stable. Keep internal files out of `public/`, which both builds copy in full. Use notes or presenter-only slides for internal material and keep the source repo private when the source itself is sensitive.
 
 | Layout | Content |
 | --- | --- |

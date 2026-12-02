@@ -9,6 +9,7 @@
     "dev": "slidev",
     "present": "vite preview --host 127.0.0.1 --open /presenter/1",
     "build": "slidev build",
+    "build:public": "RTSE_PUBLIC_BUILD=1 slidev build --without-notes",
     "preview": "vite preview --host 127.0.0.1",
     "export": "slidev export --output exports/seminar.pdf",
     "export:steps": "slidev export --with-clicks --output exports/seminar-steps.pdf",

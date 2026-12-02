@@ -8,6 +8,7 @@ defineProps<{
   venue?: string
   speaker?: string
   seminar?: string
+  seminarLink?: string
   dateline?: string
   logo?: string
   logoAlt?: string
@@ -27,5 +28,6 @@ defineProps<{
       </div>
     </div>
     <img v-if="logo" class="title-logo" :src="logo" :alt="logoAlt || ''">
+    <a v-if="seminarLink" class="seminar-page-link" :href="seminarLink">Seminar page</a>
   </main>
 </template>

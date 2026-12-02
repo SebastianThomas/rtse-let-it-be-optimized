@@ -167,11 +167,11 @@ src: ./pages/weaknesses.md
 ---
 
 ---
-src: ./pages/takeaways.md
+src: ./pages/use-of-ai.md
 ---
 
 ---
-src: ./pages/use-of-ai.md
+src: ./pages/takeaways.md
 ---
 
 ---

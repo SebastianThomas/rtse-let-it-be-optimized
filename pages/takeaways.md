@@ -1,6 +1,6 @@
 ---
 layout: reading
-section: Discussion
+section: Example
 ---
 
 # How long is tonight’s show?

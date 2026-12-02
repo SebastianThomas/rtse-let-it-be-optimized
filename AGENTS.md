@@ -24,6 +24,7 @@ Read [HANDOVER.md](HANDOVER.md) at the start of a work session. Update it after 
 2. Choose a named layout from the README or use `layout: none` for free composition. Derive colors from the cover, use flat surfaces, and leave ample space for projected text.
 3. Give a major change such as a new comparison column its own numbered slide. Use click steps for transformations within the same idea. Let Slidev calculate page numbers. `section` adds a footer label and `footer: false` hides the footer.
 4. Mark extra material with boolean `optional: true`. Keep it in the manifest so its direct route, overview entry and PDF page remain available. Stock navigation limitations are documented in the README.
+5. Use `presenterOnly: true` for internal slides and append them after the public sequence. The public build filters those slides and strips notes. Keep internal assets out of `public/` and publish the combined image only to the private presenter package.
 
 ## Interaction and print
 
