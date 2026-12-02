@@ -5,8 +5,10 @@ export default definePreparserSetup(() => {
     return []
 
   return [{
-    name: 'presenter-only-slides',
+    name: 'public-edition',
     async transformSlide(_content, frontmatter) {
+      if ('presenter' in frontmatter)
+        frontmatter.presenter = false
       if (frontmatter.presenterOnly === true)
         frontmatter.disabled = true
       return undefined

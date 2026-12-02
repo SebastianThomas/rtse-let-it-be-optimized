@@ -40,9 +40,13 @@ jobs:
           cmp "$RUNNER_TEMP/rtse-index.html" "$RUNNER_TEMP/rtse-slide.html"
           type=$(curl -fsS "$url/images/opernhaus-zuerich.jpg" -o /dev/null -w '%{content_type}')
           test "$type" = image/jpeg
+          for route in /presenter/29 /notes /notes-edit; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$url$route")" = 404
+          done
 
           presenter=http://127.0.0.1:8081/presenter/29
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$presenter")" = 401
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/notes)" = 401
           curl -fsS --user presenter:test-password "$presenter" -o "$RUNNER_TEMP/rtse-presenter.html"
           if cmp -s "$RUNNER_TEMP/rtse-index.html" "$RUNNER_TEMP/rtse-presenter.html"; then
             echo '::error::Expected different public and presenter entry points.'
