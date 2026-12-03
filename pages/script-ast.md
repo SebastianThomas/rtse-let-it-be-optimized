@@ -41,7 +41,7 @@ if@2 encore
 </div>
 
 <p v-show="$clicks >= 3" class="step-fade calculator-result">
-  Generate once · 5 s of applause per number · <strong>165 s</strong> without encore · <strong>190 s</strong> with encore
+  Generate once · reuse with new <code>applause</code> and <code>encore</code> inputs
 </p>
 
 <!--
