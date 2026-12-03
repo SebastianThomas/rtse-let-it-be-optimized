@@ -32,7 +32,7 @@ For the talk, run `npm run build` followed by `npm run present`. Open `/1` on th
 One Kubernetes Deployment runs one nginx image containing two static builds of the same commit. [The public deck](https://let-it-be-optimized.sthomas.ch/) serves slides for independent browsing on port 8080. [The presenter console](https://libo-presenter.sthomas.ch/presenter/1) serves the full edition on port 8081 behind HTTPS and a username and password. Use `/1` and `/presenter/1` on the presenter host in the same browser profile when you need both windows to sync. Live audience follow-along would use a separate session service.
 
 - **Build** runs on branch pushes and pull requests. It type-checks the project, builds the image and checks both editions, including a direct slide URL and the presenter login.
-- **Build and deploy** runs on `v*` tags or manual dispatch. The selected commit must be in the default branch history. The workflow publishes `ghcr.io/<owner>/<repository>-presenter-private-v2:sha-<commit>` for `linux/amd64` and `linux/arm64` using `GITHUB_TOKEN`. It replaces the single pod so both editions move to the new revision together, then checks the public HTTPS route, redirect and presenter authentication. Expect a brief interruption during a rollout.
+- **Build and deploy** runs on `v*` tags or manual dispatch. The selected commit must be in the default branch history. The workflow publishes `ghcr.io/<owner>/<repository>-presenter-private-v3:sha-<commit>` for `linux/amd64` and `linux/arm64` using the package owner's publish token. It replaces the single pod so both editions move to the new revision together, then checks the public HTTPS route, redirect and presenter authentication. Expect a brief interruption during a rollout.
 - [`deploy/`](deploy/) owns the namespace, Deployment, Service and HTTPRoutes. The workflow uses the existing `homelab-actions` Headscale and K3s deploy actions. The routes join the shared `traefik-gateway` in `kube-system`. `libo.sthomas.ch` issues an HTTP 301 to `let-it-be-optimized.sthomas.ch`, preserving the path and query string.
 
 ### First release
@@ -46,14 +46,32 @@ One Kubernetes Deployment runs one nginx image containing two static builds of t
    | `KUBE_API` | Kubernetes API URL reachable over the tailnet |
    | `KUBE_CA` | Base64 cluster CA as stored in the deployer token Secret |
    | `KUBE_TOKEN` | Decoded deployer token |
+   | `GHCR_PUSH_TOKEN` | Package owner's GitHub PAT (classic) with `write:packages` for the release job |
    | `GHCR_PULL_TOKEN` | GitHub PAT (classic) with `read:packages` for the private presenter image |
    | `PRESENTER_HTPASSWD` | Complete `presenter:hash` line from `htpasswd -nB presenter`, which prompts for the browser login password |
 
    Set `GHCR_PULL_USERNAME` to the GitHub login that owns the pull token. The workflow accepts an environment secret or variable and prefers the secret when both are set. It creates the cluster pull secret and mounts the password hash into nginx. Use a distinct password for the presenter site.
 
-2. Keep the `-presenter-private-v2` GHCR package private. It contains both editions, including internal content. The workflow checks for anonymous access to the package before pushing and to the published digest before deploying. Use `publish_only` to create and verify the package without changing the cluster. Grant the pull-token owner read access when using a separate account. GitHub makes newly created packages private by default. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+2. Set up the private GHCR package once, using the procedure below.
 3. Point `let-it-be-optimized.sthomas.ch`, `libo.sthomas.ch` and `libo-presenter.sthomas.ch` at the homelab’s public Traefik endpoint. The shared `*.sthomas.ch` wildcard certificate covers all three.
 4. Run **Build and deploy** with `publish_only` cleared, or release a `v*` tag from the default branch. Open the presenter console and sign in after rollout.
+
+### Set up the private GHCR package
+
+First publish a marker image from your machine. It has no files or deck content and creates the package independently of the public GitHub repository. Use a GitHub PAT (classic) with `write:packages` at the Docker login prompt. The existing read-only token is for the cluster. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+
+```sh
+docker login ghcr.io -u sebastianthomas
+docker buildx build --push --provenance=false \
+  -t ghcr.io/sebastianthomas/rtse-let-it-be-optimized-presenter-private-v3:privacy-check - <<'DOCKERFILE'
+FROM scratch
+LABEL org.opencontainers.image.description="Empty marker for verifying presenter package access"
+DOCKERFILE
+```
+
+In the new package's **Package settings**, confirm **Private** visibility and keep permissions independent of the public source repository. If the cluster pull-token owner is a separate account, grant that account **Read** access. Save the write token as `GHCR_PUSH_TOKEN` in the `production` GitHub Actions environment. Restrict that environment to the default branch and `v*` release tags. [GitHub package permissions](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
+
+Keep the `privacy-check` tag. Before pushing the slides, CI checks that authenticated access to this tag succeeds and anonymous access is denied. CI repeats the check on the released digest before deployment. Run with `publish_only` to verify a release without changing the cluster. The browser login protects deployed notes. Notes in the public Git source remain visible there.
 
 To try the public edition locally, run `docker build -t rtse-slides:local .` and `docker run --rm -p 127.0.0.1:8080:8080 rtse-slides:local`. To test the presenter edition, also publish port 8081 on localhost and mount a directory containing `htpasswd` at `/etc/nginx/presenter-auth` read-only. Inspect the manifests offline with `kubectl kustomize deploy`.
 

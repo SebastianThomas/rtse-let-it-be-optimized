@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repository=${1#ghcr.io/}
-digest=${2:-}
+reference=${2:?Pass a manifest tag or digest already verified to exist with credentials}
 response=$(mktemp)
 trap 'rm -f "$response"' EXIT
 
@@ -20,11 +20,7 @@ case "$status" in
     ;;
 esac
 
-# Before publishing, check the package. After publishing, check the exact digest.
-resource='tags/list?n=1'
-if [ -n "$digest" ]; then
-  resource="manifests/$digest"
-fi
+resource="manifests/$reference"
 status=$(curl -q -sS --retry 2 --max-time 10 -o /dev/null -w '%{http_code}' \
   --header "Authorization: Bearer $token" \
   --header 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \

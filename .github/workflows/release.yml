@@ -21,9 +21,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      packages: write
+    environment:
+      name: production
+      deployment: false
     outputs:
       image: ${{ steps.registry.outputs.repository }}@${{ steps.image.outputs.digest }}
     steps:
@@ -43,20 +43,34 @@ jobs:
 
       - name: Determine package name
         id: registry
-        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private-v2" >> "$GITHUB_OUTPUT"
+        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private-v3" >> "$GITHUB_OUTPUT"
 
-      - name: Reject a publicly readable release package
+      - name: Check GHCR publish credential
         env:
-          REPOSITORY: ${{ steps.registry.outputs.repository }}
-        run: bash scripts/check-ghcr-private.sh "$REPOSITORY"
+          GHCR_PUSH_TOKEN: ${{ secrets.GHCR_PUSH_TOKEN }}
+        run: |
+          if [ -z "$GHCR_PUSH_TOKEN" ]; then
+            echo '::error::Set GHCR_PUSH_TOKEN in the production environment to the package owner’s write:packages PAT (classic).'
+            exit 1
+          fi
 
       - uses: docker/setup-buildx-action@v4
 
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_PUSH_TOKEN }}
+
+      - name: Verify access to the pre-created private package
+        env:
+          REPOSITORY: ${{ steps.registry.outputs.repository }}
+        run: |
+          if ! docker buildx imagetools inspect "$REPOSITORY:privacy-check" >/dev/null; then
+            echo "::error::Cannot read $REPOSITORY:privacy-check. Create the private package with the marker image as described in the README."
+            exit 1
+          fi
+          bash scripts/check-ghcr-private.sh "$REPOSITORY" privacy-check
 
       - name: Build and publish the slide image
         id: image
@@ -67,7 +81,6 @@ jobs:
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.registry.outputs.repository }}:sha-${{ github.sha }}
           labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
 
       - name: Verify the published image requires credentials
