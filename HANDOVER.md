@@ -6,7 +6,7 @@ Sebastian owns the story and code-edit decisions. The active manuscript is the s
 
 ## Public and presenter deployment
 
-One Kubernetes Deployment runs an nginx image with both editions of one commit. `let-it-be-optimized.sthomas.ch` serves the public build with the presenter console and notes excluded, and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck and its assets behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the private `-presenter-private` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI. The title and Summary display the full URL of that entry after `Slides:`.
+One Kubernetes Deployment runs an nginx image with both editions of one commit. `let-it-be-optimized.sthomas.ch` serves the public build with the presenter console and notes excluded, and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck and its assets behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the `-presenter-private-v2` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI. The title and Summary display the full URL of that entry after `Slides:`.
 
 All three DNS names resolved to the homelab. The next release needs the read-only GHCR pull token and presenter login hash in the `production` environment. The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See the README for setup.
 
@@ -16,7 +16,7 @@ After disabling the public presenter console, rebuilt the combined image and ver
 
 The release workflow resolves `GHCR_PULL_USERNAME` from the `production` secret first and falls back to the environment variable. The credential check, registry login and cluster pull secret use that same value.
 
-The original `-presenter` package was anonymously readable, so the release workflow now uses a fresh `-presenter-private` package and rejects anonymous pull access before publishing. The existing versions in the public package still need review and cleanup by the owner.
+On 03.12.2026, anonymous GHCR requests could list tags in both `-presenter` and `-presenter-private` and fetch a published manifest from `-presenter-private`. The release workflow now targets `-presenter-private-v2`, which denied anonymous access before its first publish. It checks the package before publishing and the authenticated and anonymous access to the exact digest before deployment. The owner still needs to review the two older public packages. The source repository is public, so notes committed there remain readable independently of the deployed login.
 
 ## Rehearsal route
 

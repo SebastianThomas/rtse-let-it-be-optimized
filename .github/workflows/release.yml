@@ -43,27 +43,12 @@ jobs:
 
       - name: Determine package name
         id: registry
-        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private" >> "$GITHUB_OUTPUT"
+        run: echo "repository=ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private-v2" >> "$GITHUB_OUTPUT"
 
       - name: Reject a publicly readable release package
         env:
           REPOSITORY: ${{ steps.registry.outputs.repository }}
-        run: |
-          status=$(curl -sS --retry 2 --max-time 10 --get -o /dev/null -w '%{http_code}' \
-            --data-urlencode 'service=ghcr.io' \
-            --data-urlencode "scope=repository:${REPOSITORY#ghcr.io/}:pull" \
-            https://ghcr.io/token)
-          case "$status" in
-            401|403|404) ;;
-            200)
-              echo "::error::GHCR allowed an anonymous pull token for $REPOSITORY. Publish this image to a fresh private package."
-              exit 1
-              ;;
-            *)
-              echo "::error::Could not verify private access for $REPOSITORY. GHCR returned HTTP $status."
-              exit 1
-              ;;
-          esac
+        run: bash scripts/check-ghcr-private.sh "$REPOSITORY"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -84,6 +69,14 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Verify the published image requires credentials
+        env:
+          REPOSITORY: ${{ steps.registry.outputs.repository }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          docker buildx imagetools inspect "$REPOSITORY@$DIGEST" >/dev/null
+          bash scripts/check-ghcr-private.sh "$REPOSITORY" "$DIGEST"
 
   deploy:
     needs: publish
