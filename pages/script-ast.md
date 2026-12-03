@@ -1,7 +1,7 @@
 ---
 layout: reading
 section: The performance
-clicks: 2
+clicks: 3
 ---
 
 # λ₂<span v-if="$clicks > 0" class="step-fade"> / Scala Constructor</span> Syntax
@@ -11,7 +11,7 @@ clicks: 2
 
 <div class="listing-language">λ₂</div>
 
-<<< @/snippets/theatre/duration.instar lambda2 {all|1-2|3-5}
+<<< @/snippets/theatre/duration.instar lambda2 {all|1-3,17|4-6|9-13,17}
 
 </div>
 <div>
@@ -24,7 +24,7 @@ clicks: 2
 <span>Static</span>
 
 ```lambda2
-10 +@2 20
+if@2 encore
 ```
 
 <span>Dynamic (Runtime)</span>
@@ -34,14 +34,20 @@ clicks: 2
 
 <div class="listing-language">Scala</div>
 
-<<< @/snippets/theatre/program.scala scala {2-3,16|4-6}{at:2}
+<<< @/snippets/theatre/program.scala scala {2-4,18|5-7|10-14,18}{at:2}
 
 </div>
 </div>
 </div>
+
+<p v-show="$clicks >= 3" class="step-fade calculator-result">
+  Generate once · 5 s of applause per number · <strong>165 s</strong> without encore · <strong>190 s</strong> with encore
+</p>
 
 <!--
-Each ELam initially evaluates to a closure during generation. ELift turns that closure into code for a runtime function. When the outer closure is lifted, the evaluator generates its body with applause bound to a code variable. The inner ELift similarly generates the function that will receive encore, so both inputs remain runtime parameters. This is the Scala counterpart of the two fun@2 binders.
+Each ELam initially evaluates to a closure. The two ELift nodes turn the closures for applause and encore into runtime functions. While generating the body, the evaluator binds both inputs to code variables. The outer ELam for repeatChorus stays at stage one, so EApp1 can pass it the chosen running order immediately.
 
-The first view uses the later Instar parser’s surface notation. fun@2 generates a function; if@2 generates a conditional. Both views stage the prologue addition so the optimization section can revisit it. The surface program uses local names for repeated timings. The comparison shows both full programs. Relate the two fun@2 binders to the two ELift/ELam pairs, then use the prologue to show how an addition translates. Both additions in the prologue use EBinOp2 so constant folding is visible in the residual code. The inner addition could run now with EBinOp1 and stage-one operands, then ELift its result. The outer addition depends on runtime applause.
+The first view uses the later Instar parser’s surface notation. Contrast the fun@1 generator and the two fun@2 binders with Scala. Then show how the explicit `10 +@1 20` runs during generation. ELift makes the result available in the runtime sum with applause. The later trace and folding example use a deferred version of the inner sum.
+
+On the last click, compare the two conditionals. if@1 runs while generating the body of the calculator. repeatChorus is fixed at rehearsal, so the generated code already has the chosen running order even with optimization flags off. if@2 puts the encore decision into the generated calculator. Reuse that calculator with applause and encore from different audiences.
 -->

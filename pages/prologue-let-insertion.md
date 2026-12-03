@@ -8,7 +8,7 @@ kicker: Example
 # Evaluator Trace
 
 <dl class="stage-pairs focus-steps">
-<dt v-click.fade="['+0', 1]"><strong>Source</strong><small>λ₂</small></dt>
+<dt v-click.fade="['+0', 1]"><strong>Source</strong><small>λ₂ · deferred sum</small></dt>
 <dd v-click.fade="['+0', 1]">
 
 ```lambda2
@@ -53,5 +53,5 @@ The two Scala types play different roles. Expr is the AST of a λ₂ expression.
 
 Reify takes a delayed computation, runs it with a fresh local block, extracts the result Expr from VCode, and wraps the accumulated bindings around it as ELet nodes. It then restores the outer block. The Scala constructor tree is the result of reify. The final row is a separate pretty-printing step, shown on one line.
 
-This traces the inner prologue sum using illustrative fresh names. Lifting the literals first records a = 10 and b = 20. Reflect then records the addition a + b as a residual Sta node (rhs above). The pretty-printer writes the Sta addition as plain +. The complete calculator also adds applause.
+This traces a variant of slide 12’s inner prologue sum with `+@2` in place of `+@1`, using illustrative fresh names. Lifting the literals first records a = 10 and b = 20. Reflect then records the addition a + b as a residual Sta node (rhs above). The pretty-printer writes the Sta addition as plain +. The complete calculator also adds applause.
 -->

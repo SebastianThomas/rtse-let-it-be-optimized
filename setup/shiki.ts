@@ -1,6 +1,7 @@
 import { defineShikiSetup } from '@slidev/types'
 import githubLight from '@shikijs/themes/github-light'
 
+const staticStageColor = '#155D8C'
 const dynamicStageColor = '#8A2948'
 
 export default defineShikiSetup(() => ({
@@ -24,11 +25,11 @@ export default defineShikiSetup(() => ({
       if (this.options.lang !== 'scala') return
       const text = node.children[0]
       if (text?.type !== 'text') return
-      const parts = text.value.split(/(?<=\b(?:EBinOp|ENum|ECond))(2)\b/)
+      const parts = text.value.split(/(?<=\b(?:EApp|EBinOp|EBool|ENum|ECond))([12])\b/)
       if (parts.length === 1) return
       node.children = parts.map((value, i) => i % 2 === 0
         ? { type: 'text', value }
-        : { type: 'element', tagName: 'strong', properties: { style: `color: ${dynamicStageColor}` }, children: [{ type: 'text', value }] })
+        : { type: 'element', tagName: 'strong', properties: { style: `color: ${value === '1' ? staticStageColor : dynamicStageColor}` }, children: [{ type: 'text', value }] })
     },
   }, {
     name: 'seminar:scala-stage-argument',
@@ -78,7 +79,7 @@ export default defineShikiSetup(() => ({
     name: 'seminar-light',
     tokenColors: [
       ...(githubLight.tokenColors ?? []),
-      { scope: 'stage.static.lambda2', settings: { foreground: '#155D8C', fontStyle: 'bold' } },
+      { scope: 'stage.static.lambda2', settings: { foreground: staticStageColor, fontStyle: 'bold' } },
       { scope: 'stage.dynamic.lambda2', settings: { foreground: dynamicStageColor, fontStyle: 'bold' } },
       { scope: 'keyword.lambda2', settings: { foreground: '#164F72' } },
       { scope: 'type.lambda2', settings: { foreground: '#25675D' } },

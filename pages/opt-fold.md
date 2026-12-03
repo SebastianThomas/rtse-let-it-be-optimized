@@ -62,12 +62,12 @@ object StaticConst:
 
 <div v-if="$clicks >= 3" class="step-fade rule-reading">
 
-Prologue · 10 + 20 → 30 before the performance.
+Deferred prologue · `10 +@2 20` → 30 during generation.
 
 Added primitive evaluation · recover constants directly or through the inverse cache.
 
 </div>
 
 <!--
-Pinned TwoCPSOpt.scala at 8b105035, lines 95–100, 87–93. 
+Pinned TwoCPSOpt.scala at 8b105035, lines 95–100, 87–93. This variant asks to emit the prologue sum. The generator on slide 12 explicitly evaluates that sum with `+@1`. The optional rewrite recovers the same constant in the deferred variant.
 -->
