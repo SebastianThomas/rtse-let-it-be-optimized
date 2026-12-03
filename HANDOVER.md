@@ -8,7 +8,7 @@ Sebastian owns the story and code-edit decisions. The active manuscript is the s
 
 One Kubernetes Deployment runs an nginx image with both editions of one commit. `let-it-be-optimized.sthomas.ch` serves the public build with the presenter console and notes excluded, and `libo.sthomas.ch` redirects to it. `libo-presenter.sthomas.ch` serves the full deck and its assets behind HTTPS and Basic Auth. Use `presenterOnly: true` for internal slides and keep their assets out of `public/`. Build and deploy publishes both Linux architectures to the `-presenter-private-v3` package in GHCR, then replaces the single pod via the shared Headscale and K3s actions. The Astro University entry at `#let-it-be-optimized` links to the public deck and DOI. The title and Summary display the full URL of that entry after `Slides:`.
 
-All three DNS names resolved to the homelab. The next release needs the read-only GHCR pull token and presenter login hash in the `production` environment. The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See the README for setup.
+The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See [deployment setup](deploy/README.md) to recreate it elsewhere.
 
 Locally verified the authenticated presenter and assets, public note removal, `presenterOnly` filtering for both page and import frontmatter, presenter-origin sync and the sample bcrypt login. Both refreshed PDFs have clickable seminar links on slides 1 and 40, and the Astro build includes the DOI link in the seminar entry.
 
