@@ -4,6 +4,9 @@ class: evaluator-walk collapsed-walk
 section: Continuations
 kicker: "§3.1 → §3.2"
 clicks: 1
+credits:
+  - label: "Wei et al. (2026) · §§3.1–3.2"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=10
 ---
 
 # From 1-CPS to 2-CPS

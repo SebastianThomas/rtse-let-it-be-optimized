@@ -3,6 +3,9 @@ layout: reading
 section: λ₂
 chapterJump: true
 kicker: "§2.1"
+credits:
+  - label: "Wei et al. (2026) · Fig. 2"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=6
 ---
 
 # λ₂ Expressions

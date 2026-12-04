@@ -2,6 +2,9 @@
 layout: reading
 section: Backup
 optional: true
+credits:
+  - label: "ICFP 2026 · Call for papers"
+    url: https://icfp26.sigplan.org/track/icfp-2026-icfp-papers
 ---
 
 # What is a Functional Pearl?

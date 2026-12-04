@@ -3,6 +3,9 @@ layout: reading
 section: Optimization
 kicker: "§6"
 class: rule-listing
+credits:
+  - label: "Instar artifact · TwoCPSOpt.scala"
+    url: https://github.com/instar-lang/instar-lang/blob/8b105035216df225ce76471bdacf02ecf3a45155/src/main/scala/TwoCPSOpt.scala#L77-L84
 ---
 
 # Common Subexpression Elimination (CSE)

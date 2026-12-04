@@ -88,9 +88,25 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 18px;
   font: 400 22px/1 var(--sans);
 }
 .seminar-footer.inverse, .seminar-footer.inverse .page-number { color: var(--paper); }
+.seminar-footer.on-cover { bottom: 56px; }
+.slide-credits {
+  display: flex;
+  gap: 12px;
+  margin-inline-start: auto;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.slide-credits a { color: inherit; pointer-events: auto; }
+.slide-credits a:hover, .slide-credits a:focus-visible { text-decoration: underline; }
+.seminar-footer.on-image .slide-credits {
+  padding: 5px 9px;
+  color: var(--paper);
+  background: rgb(0 0 0 / 72%);
+}
 .page-number { color: var(--blue-ink); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 25px; }
 .page--statement, .page--section, .page--content, .page--conclusion, .page--appendix {
   display: flex;

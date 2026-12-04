@@ -4,6 +4,9 @@ section: Optimization
 kicker: "§8"
 class: rule-listing
 clicks: 2
+credits:
+  - label: "Instar artifact · TwoCPSOpt.scala"
+    url: https://github.com/instar-lang/instar-lang/blob/8b105035216df225ce76471bdacf02ecf3a45155/src/main/scala/TwoCPSOpt.scala#L102-L109
 ---
 
 # Dead-code elimination

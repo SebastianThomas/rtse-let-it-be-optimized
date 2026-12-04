@@ -2,6 +2,9 @@
 layout: reading
 section: Two-stage programming
 kicker: "§1"
+credits:
+  - label: "Wei et al. (2026) · §1"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=4
 ---
 
 # Paper Contributions

@@ -2,6 +2,9 @@
 layout: reading
 class: contribution-summary
 section: Discussion
+credits:
+  - label: "Wei et al. (2026) · Paper"
+    url: https://doi.org/10.1145/3828676
 ---
 
 # Summary

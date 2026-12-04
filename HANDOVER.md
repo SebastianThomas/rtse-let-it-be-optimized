@@ -22,6 +22,8 @@ Verified that the marker builds with zero layers. Simulated the preflight with a
 
 ## Rehearsal route
 
+Sebastian met with his advisor and incorporated the feedback. The current deck puts background before implementation, leaves Previous Work in backup for the Short talk, gives the cache and CSE a place in the main route, and separates ANF on slide 4 from lifting on slide 8.
+
 | Slides | On screen | Presenter decision |
 | --- | --- | --- |
 | 1–2 | Cover and opera house | Set up the calculator aloud while the curtain opens |
@@ -42,6 +44,8 @@ Fresh profiles start in **Short** mode. **G** opens any numbered slide. **Jump t
 The printed Scala follows Wei, Tan & Zhong, PACMPL 10 (ICFP), article 278, DOI 10.1145/3828676. Figs. 2–4 provide the base syntax and stateful evaluator, §§3.1–3.2 the continuation versions, §5 the buffer, and §§6–11 the six paper optimizations. Slide 5 introduces two representative systems. Slide 6 reproduces the complete Table 1 with its three axes, original interface marks, and bibliography numbers. The closing summary names the abstract machine. The CEKM derivation (§4) remains outside the walkthrough. [Authors’ PDF](https://continuation.passing.style/static/papers/pearl26.pdf)
 
 The paper is CC BY 4.0. Code transcription normalizes printed arrows and variable spacing for Scala. Slides 15–16 show all Fig. 4 eval cases and add EBinOp from `src/main/scala/WadlerFest.scala` lines 83–90 at the pinned revision. Slide 16 groups stage annotations in pairs and writes out the stage-one constructor shorthands from `Syntax.scala` lines 37–41. `EApp(x1, x2, Sta)`, `ECond(x1, x2, x3, Sta)` and `EBinOp(op, x1, x2, Sta)` replace `EApp1`, `ECond1` and `EBinOp1`. Later slides, from 1-CPS on, keep the shorthands. The paper calls the outer entry point evalTop, and the artifact overloads eval. The §3 walkthroughs show each printed eval case separately, with `...` above and below each excerpt on slides 20 and 25. The fresh binder in reflect and the identity argument in reify use x from the outset. Lift changes in one step, from the 1-CPS function to the complete 2-CPS function.
+
+Following the ETH review, the affected slides link to their image source, paper figure or section, or pinned artifact file. The cover and opening credits appear without slide numbers. The References slide retains the full citation, license and image sources. [ETH course checklist](https://pls.inf.ethz.ch/education/Research_Topics_in_Software_Engineering.html#how-it-works)
 
 Value is the return domain of stage-one evaluation, including VCode carrying residual syntax. Sta/Dyn annotate operations in the object language. The two 2-CPS continuations have different types and roles. Avoid conflating interpreter values with generated Exprs or presenting agreement on finite examples as a proof.
 
@@ -70,7 +74,8 @@ The optimization listings quote the pinned `src/main/scala/TwoCPSOpt.scala`. The
 - How much Fig. 4 detail, which 2-CPS edits to explain aloud, and whether to use §5?
 - DCE is the main optimization example. Keep folding as the shorter prologue callback if rehearsal suggests a different emphasis.
 - Further strengths/weaknesses and the final AI-use statement belong to Sebastian.
-- Sebastian will ask the advisor whether Use of AI can precede the running-time example under the seminar’s last-slide rule. The current order is Use of AI → Example → Summary, with Summary as the discussion backdrop.
+- ETH’s intro PDF asks for all AI uses on the last slide. The current order is Use of AI (38) → Example (39) → Summary (40) → backup (41–42). One option is to put Use of AI after the optional backups and return to Summary when questions begin. Sebastian decides the order and confirms the exact uses. [ETH AI rules](https://ethz.ch/content/dam/ethz/special-interest/infk/inst-pls/pls-dam/documents/SE_seminar_intro_2026.pdf#page=20)
+- The 31-slide Short route needs a timed rehearsal against 30 minutes and a checkpoint around minute 10. Exported code is around 13–16 pt on several main slides, below the 18 pt design guideline. [Timing and design](https://ethz.ch/content/dam/ethz/special-interest/infk/inst-pls/pls-dam/documents/SE_seminar_intro_2026.pdf#page=11)
 - The evidence slide was removed from the route. §3.2 states that 1-CPS implements the stateful semantics. The paper gives a transformation and does not exhibit a formal equivalence proof or a counterexample for these base evaluators. The §9 counterexample concerns intensional inspection of optimized code via isApp. Keep companion checks in development notes.
 - Audience follow-along is a future feature. Standard Slidev synchronization follows the presenter. Independent rewind with a forward ceiling would need a separate audience cursor, presenter progress, and a catch-up action. Decide whether a presenter rewind lowers the ceiling and whether click states are gated. A UI-only ceiling suits classroom pacing; genuinely withholding future slides would require server-side delivery. All current servers are local. [Slidev interface](https://sli.dev/guide/ui) · [Remote access](https://sli.dev/features/remote-access)
 - Chapter jumps are available now. More elaborate named itineraries could reuse frontmatter and the existing navigation helper if Sebastian later wants different routes through the same chapter.
@@ -81,7 +86,7 @@ Resolved on 26.11.2026. The prologue trace follows the last eval case on slide 1
 
 1. **Overview and pacing (17–18, 20–26).** Rehearse 20–25 aloud and use the REVISIT notes to decide which spoken cues to keep.
 2. **CPS comparison context (23–25).** The returning 1-CPS examples sit below already converted 2-CPS helper signatures. Say that these are before/after excerpts during the walkthrough.
-3. **Closing and distribution (36–42).** Slide 38 lists the three AI use categories specified by Sebastian. On 37, “Pinned artifact · no surface parser” would clarify the later-parser reveal after the surface program on 12. Slide 39 is the spoken return to the theatre example. Slide 40 is the summary for questions. On 41, name Table 1 and the optimization listings in the attribution and add the runnable companion once it has a public URL.
+3. **Closing and distribution (36–42).** Slide 38 lists the three AI use categories specified by Sebastian. On 37, “Pinned artifact · no surface parser” would clarify the later-parser reveal after the surface program on 12. Slide 39 is the spoken return to the theatre example. Slide 40 is the summary for questions. Add the runnable companion to References once it has a public URL.
 
 ## Transition editing
 
@@ -96,6 +101,8 @@ The later parser checked `fun@1` and `lift[2](10 +@1 20)`. Running each generate
 The current manuscript has 42 numbered slides, including 11 optional slides. Type checking, the production build and the theatre snippet sync check passed. All 15 optimization code excerpts matched the pinned Scala source verbatim. Chromium checked the side-by-side scripts, persistent contracts, semantic click frames and optimization pages on a 1280 × 720 canvas, with no measured horizontal clipping or footer overlap. Presenter and viewer stayed synchronized through reverse clicks, optional chapter jumps and the switch to Full mode.
 
 The current exports have 42 standard pages and 125 click-state pages. Use the steps handout to review complete listings.
+
+Chromium verified the same-slide credits on the cover, photo, table, comparison, evaluator, optimization and Summary slides at 1280 × 720. Both PDF exports include clickable source credits.
 
 On 02.12.2026 the opening route was reordered. Chromium verified slides 1–15 in synchronized audience and presenter views, the chapter jumps to 3, 8, 10 and 13, reverse clicks on the two syntax slides, and the Short-mode route 15 → 17 → 19. Type checking and the production build passed. Both PDFs were regenerated and checked for sequence and legibility. Earlier checkpoint entries use the numbers from their respective revisions.
 

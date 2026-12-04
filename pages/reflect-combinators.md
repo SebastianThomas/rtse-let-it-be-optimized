@@ -4,6 +4,9 @@ section: Optimization
 optional: true
 chapterJump: true
 kicker: "§5.1"
+credits:
+  - label: "Wei et al. (2026) · §5.1"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=15
 ---
 
 # Rules in `reflect`

@@ -5,6 +5,9 @@ kicker: "§11"
 optional: true
 class: rule-listing
 clicks: 4
+credits:
+  - label: "Instar artifact · TwoCPSOpt.scala"
+    url: https://github.com/instar-lang/instar-lang/blob/8b105035216df225ce76471bdacf02ecf3a45155/src/main/scala/TwoCPSOpt.scala#L190-L239
 ---
 
 # Code motion

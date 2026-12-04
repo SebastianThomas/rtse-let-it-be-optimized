@@ -3,6 +3,11 @@ layout: reading
 class: prologue-trace
 section: Stateful evaluation
 kicker: Example
+credits:
+  - label: "Wei et al. (2026) · Fig. 3"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=7
+  - label: "Instar artifact · WadlerFest.scala"
+    url: https://github.com/instar-lang/instar-lang/blob/8b105035216df225ce76471bdacf02ecf3a45155/src/main/scala/WadlerFest.scala#L83-L90
 ---
 
 # Evaluator Trace

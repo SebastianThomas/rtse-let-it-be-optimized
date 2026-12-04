@@ -2,6 +2,9 @@
 layout: reading
 section: Optimization
 kicker: "§5.2"
+credits:
+  - label: "Wei et al. (2026) · §5.2"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=16
 ---
 
 # Code Cache

@@ -4,6 +4,9 @@ class: staging-matrix
 section: Two-stage programming
 kicker: "§1"
 optional: true
+credits:
+  - label: "Adapted from Wei et al. (2026), Table 1"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=4
 ---
 
 # Staging approaches

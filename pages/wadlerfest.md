@@ -4,6 +4,9 @@ class: evaluator-walk wadlerfest-walk
 section: Stateful evaluation
 kicker: "§2.2"
 clicks: 3
+credits:
+  - label: "Wei et al. (2026) · Figs. 3–4"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=7
 ---
 
 # WadlerFest evaluator

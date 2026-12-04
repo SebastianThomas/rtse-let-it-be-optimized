@@ -2,6 +2,9 @@
 layout: reading
 section: λ₂
 kicker: "§2.2"
+credits:
+  - label: "Wei et al. (2026) · Fig. 3"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=7
 ---
 
 # λ₂ Values

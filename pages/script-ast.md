@@ -2,6 +2,9 @@
 layout: reading
 section: The performance
 clicks: 3
+credits:
+  - label: "λ₂ surface syntax · Instar parser"
+    url: https://github.com/instar-lang/instar-lang/blob/4bacd84ab8909ac2ab568b2bbaa3b821b8e51d79/src/main/scala/Parser.scala
 ---
 
 # λ₂<span v-if="$clicks > 0" class="step-fade"> / Scala Constructor</span> Syntax

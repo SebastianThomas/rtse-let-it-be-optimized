@@ -3,6 +3,9 @@ layout: reading
 section: Stateful evaluation
 optional: true
 kicker: "§2.2"
+credits:
+  - label: "Wei et al. (2026) · Figs. 3–4"
+    url: https://continuation.passing.style/static/papers/pearl26.pdf#page=8
 ---
 
 # evalTop

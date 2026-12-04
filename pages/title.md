@@ -12,6 +12,9 @@ seminarLink: https://sthomas.ch/university/#let-it-be-optimized
 dateline: Zürich, 08.12.2026
 logo: /images/tufts-university.png
 logoAlt: Tufts University
+credits:
+  - label: "Tufts University logo via College AIM"
+    url: https://collegeaim.org/wp-content/uploads/2021/09/tufts-university-logo.png
 ---
 
 # Let It Be Optimized: Building Multi-stage Evaluators with Let-<br>Insertion and Optimizations in Small Pieces (Functional Pearl)
