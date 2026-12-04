@@ -10,6 +10,8 @@ parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
 files = {name: (args.checkout / "references" / name).read_text()
          for name in ("duration.py", "duration.rs", "duration.instar")}
+# The slide uses shorthand. The companion script keeps the parser's lift[2] syntax.
+files["duration.instar"] = files["duration.instar"].replace("lift[2](", "lift(")
 source = (args.checkout / "src/main/scala/theatre/V01Script.scala").read_text()
 files["program.scala"] = source.split("  def program: Expr =\n", 1)[1].split("\n  val optimizationVariants", 1)[0]
 files["program.scala"] = "def program: Expr =\n" + "\n".join("  " + line for line in dedent(files["program.scala"]).strip().splitlines()) + "\n"

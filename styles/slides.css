@@ -391,7 +391,6 @@
 }
 .generator-comparison .slidev-code-dishonored { opacity: .47; }
 .seminar-page .stage-key p { margin: 0; }
-.seminar-page .calculator-result { margin: 10px 0 0; font-size: 21px; }
 
 /* Match the first surface line to the first constructor below def program. */
 .generator-comparison > div:first-child pre {
