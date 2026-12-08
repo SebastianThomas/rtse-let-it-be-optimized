@@ -185,3 +185,7 @@ src: ./pages/references.md
 ---
 src: ./pages/functional-pearl.md
 ---
+
+---
+src: ./pages/two-cps-motivation.md
+---
