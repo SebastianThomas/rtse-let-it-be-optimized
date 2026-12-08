@@ -23,4 +23,4 @@ class: reference-listings
 </div>
 </div>
 
-5 s of applause · **165 s** without encore · **190 s** with encore
+Two choruses · 5 s of applause · **165 s** without encore · **190 s** with encore
