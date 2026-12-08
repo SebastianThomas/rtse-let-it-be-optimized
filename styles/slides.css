@@ -306,12 +306,12 @@
 /* The staged cases continue directly below the eval header's ellipsis.
    Slidev sets code margins and padding with !important. */
 .wadlerfest-staged > .slidev-code-wrapper { margin-bottom: 0 !important; }
-.wadlerfest-staged > .slidev-code-wrapper pre { padding-bottom: 0 !important; }
 .wadlerfest-staged .listing-pair .slidev-code-wrapper { margin-top: 0 !important; }
 .wadlerfest-staged .listing-pair pre { padding-top: 0 !important; }
 .wadlerfest-pairs { row-gap: 0; --slidev-code-line-height: 1.16; }
 .wadlerfest-pairs .slidev-code-wrapper { margin-bottom: 0 !important; }
-.wadlerfest-staged .wadlerfest-pairs pre { padding-bottom: 0 !important; }
+/* Leave room for the last line's descenders in compact listings. */
+:is(.types-box, .wadlerfest-staged) pre.slidev-code { padding-bottom: 3px !important; }
 @media screen {
   html:not(.print) #slideshow .slidev-page:not(.disable-view-transition) .wadlerfest-pairs .slidev-vclick-prior {
     opacity: .55;
