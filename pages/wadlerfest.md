@@ -16,22 +16,6 @@ credits:
 <div v-if="$clicks === 0" class="step-fade">
 
 ```scala
-def lift(v: Value): Value = v match
-  case VNum(i) => reflect(ENum(i))
-  case VBool(b) => reflect(EBool(b))
-  case VClo(x, body, ρ) =>
-    val y = fresh()
-    val t = reify:
-      eval(body, ρ + (x -> VCode(EVar(y))))
-    reflect(ELam(y, t))
-```
-
-</div>
-
-<div v-if="$clicks === 1" class="step-fade">
-
-```scala {2-5}
-def lift(v: Value): Value = ...
 def reflect(e: Expr): Value =
   val z = fresh()
   stBlock = stBlock :+ (z, e)
@@ -42,10 +26,9 @@ def reflect(e: Expr): Value =
 
 </div>
 
-<div v-if="$clicks === 2" class="step-fade">
+<div v-if="$clicks === 1" class="step-fade">
 
-```scala {3-10}
-def lift(v: Value): Value = ...
+```scala {2-9}
 def reflect(e: Expr): Value = ...
 def reify(f: => Value): Expr =
   val prev = stBlock
@@ -61,12 +44,29 @@ def reify(f: => Value): Expr =
 
 </div>
 
+<div v-if="$clicks === 2" class="step-fade">
+
+```scala {3-10}
+def reflect(e: Expr): Value = ...
+def reify(f: => Value): Expr = ...
+def lift(v: Value): Value = v match
+  case VNum(i) => reflect(ENum(i))
+  case VBool(b) => reflect(EBool(b))
+  case VClo(x, body, ρ) =>
+    val y = fresh()
+    val t = reify:
+      eval(body, ρ + (x -> VCode(EVar(y))))
+    reflect(ELam(y, t))
+```
+
+</div>
+
 <div v-if="$clicks === 3" class="step-fade">
 
 ```scala {4-12}
-def lift(v: Value): Value = ...
 def reflect(e: Expr): Value = ...
 def reify(f: => Value): Expr = ...
+def lift(v: Value): Value = ...
 def eval(e: Expr, ρ: Env): Value = e match
   case ENum(i) => VNum(i)
   case EBool(b) => VBool(b)
@@ -81,5 +81,5 @@ def eval(e: Expr, ρ: Env): Value = e match
 </div>
 
 <!--
-Advance through lift, reflect, reify and the unannotated eval cases. The next slide starts with a binary operation to show how Sta and Dyn differ.
+Advance through reflect, reify, lift and the unannotated eval cases. In lift's closure case, describe the forward reference to eval as evaluating the function body. The next slide starts with a binary operation to show how Sta and Dyn differ.
 -->
