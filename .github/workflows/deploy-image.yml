@@ -1,0 +1,119 @@
+name: Deploy slide image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Published GHCR image reference
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://let-it-be-optimized.sthomas.ch
+    env:
+      GHCR_PULL_USERNAME: ${{ secrets.GHCR_PULL_USERNAME || vars.GHCR_PULL_USERNAME }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check presenter and registry credentials
+        env:
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          PRESENTER_HTPASSWD: ${{ secrets.PRESENTER_HTPASSWD }}
+        run: |
+          for key in GHCR_PULL_USERNAME GHCR_PULL_TOKEN PRESENTER_HTPASSWD; do
+            if [ -z "${!key}" ]; then
+              echo "::error::Set $key in the production environment before deploying."
+              exit 1
+            fi
+          done
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ env.GHCR_PULL_USERNAME }}
+          password: ${{ secrets.GHCR_PULL_TOKEN }}
+
+      - name: Resolve the image digest and verify private access
+        id: image
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -euo pipefail
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}-presenter-private-v3"
+          if [[ "$IMAGE" != "$repository":sha-* && "$IMAGE" != "$repository"@sha256:* ]]; then
+            echo "::error::Expected a release image in $repository."
+            exit 1
+          fi
+          if ! digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$IMAGE"); then
+            echo "::error::Cannot read $IMAGE. Check that the release was published and the cluster pull token has read access."
+            exit 1
+          fi
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not verify the image digest for $IMAGE."
+            exit 1
+          fi
+          bash scripts/check-ghcr-private.sh "$repository" "$digest"
+          echo "reference=$repository@$digest" >> "$GITHUB_OUTPUT"
+
+      - uses: SebastianThomas/homelab-actions/headscale-connect@v1
+        with:
+          auth-key: ${{ secrets.TS_AUTHKEY }}
+          login-server: ${{ secrets.HEADSCALE_URL }}
+          ping: kube-cp-01
+
+      - uses: SebastianThomas/homelab-actions/kube-secret@v1
+        with:
+          server: ${{ secrets.KUBE_API }}
+          ca: ${{ secrets.KUBE_CA }}
+          token: ${{ secrets.KUBE_TOKEN }}
+          namespace: rtse-let-it-be-optimized
+          name: rtse-presenter-auth
+          literals: htpasswd=${{ secrets.PRESENTER_HTPASSWD }}
+
+      - name: Configure the cluster's private GHCR pull
+        env:
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -n '{auths: {"ghcr.io": {auth: ((env.GHCR_PULL_USERNAME + ":" + env.GHCR_PULL_TOKEN) | @base64)}}}' \
+            | kubectl -n rtse-let-it-be-optimized create secret generic rtse-ghcr-pull \
+                --type=kubernetes.io/dockerconfigjson --from-file=.dockerconfigjson=/dev/stdin \
+                --dry-run=client -o yaml \
+            | kubectl apply -f -
+
+      - uses: SebastianThomas/homelab-actions/kube-deploy@v1
+        with:
+          server: ${{ secrets.KUBE_API }}
+          ca: ${{ secrets.KUBE_CA }}
+          token: ${{ secrets.KUBE_TOKEN }}
+          namespace: rtse-let-it-be-optimized
+          manifests: deploy
+          image: ${{ steps.image.outputs.reference }}
+
+      - name: Check HTTPS routes
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 5 --max-time 10 \
+            https://let-it-be-optimized.sthomas.ch/healthz
+          redirect=$(curl -fsS --retry 6 --retry-all-errors --retry-delay 5 --max-time 10 \
+            -o /dev/null -w '%{http_code} %{redirect_url}' 'https://libo.sthomas.ch/29?clicks=1')
+          if [ "$redirect" != '301 https://let-it-be-optimized.sthomas.ch/29?clicks=1' ]; then
+            echo "::error::Expected a permanent redirect to the same slide and click on the canonical host."
+            exit 1
+          fi
+          status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' \
+            https://libo-presenter.sthomas.ch/presenter/1)
+          if [ "$status" != '401' ]; then
+            echo "::error::Expected the presenter route to require authentication, got HTTP $status."
+            exit 1
+          fi

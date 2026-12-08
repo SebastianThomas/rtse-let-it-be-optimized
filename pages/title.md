@@ -3,6 +3,8 @@ layout: title
 transition: opera-curtain | fade
 whiteCover: true
 footer: false
+section: Title
+chapterJump: true
 title: Let It Be Optimized
 authors: Guannan Wei, Jun Tan, Dinghong Zhong
 venue: International Conference on Functional Programming 2026

@@ -11,7 +11,7 @@ For the presenter edition, publish port 8081 and mount a directory containing `h
 
 ## Kubernetes and GitHub Actions
 
-- Set the hostnames and Gateway references in the HTTPRoutes in this directory. Point DNS at the gateway, provide TLS certificates and update the URLs in [release.yml](../.github/workflows/release.yml) to match.
+- Set the hostnames and Gateway references in the HTTPRoutes in this directory. Point DNS at the gateway, provide TLS certificates and update the URLs in [deploy-image.yml](../.github/workflows/deploy-image.yml) to match.
 - Run `kubectl kustomize deploy` from the repo root to inspect the manifests. The release job supplies the image digest and creates the `rtse-ghcr-pull` and `rtse-presenter-auth` secrets.
 - For the included homelab workflow, set `HEADSCALE_URL`, `TS_AUTHKEY`, `KUBE_API`, `KUBE_CA` (base64) and `KUBE_TOKEN` (decoded) in the GitHub `production` environment. Adapt the shared Headscale and K3s actions if the target cluster uses a different access path.
 - Set `PRESENTER_HTPASSWD` to the complete `presenter:hash` line, `GHCR_PUSH_TOKEN` to the package owner's classic PAT with `write:packages`, and `GHCR_PULL_TOKEN` to a classic PAT with `read:packages`. Set `GHCR_PULL_USERNAME` as a secret or variable to the latter token's owner. Allow the default branch and `v*` tags in the environment.
@@ -34,3 +34,5 @@ DOCKERFILE
 Confirm private visibility and leave permissions independent of the source repo. If the pull token has a different owner, grant that account read access. Keep the `privacy-check` tag. The workflow requires authenticated access and anonymous denial on the marker before pushing the deck. [GitHub package permissions](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
 
 Run **Build and deploy** from the default branch, or push a `v*` tag from its history. Select `publish_only` for a registry check without a cluster rollout. Notes committed to a public source repo are readable there.
+
+To roll out an already-published version, run **Deploy only** and enter its Git tag, such as `v0.1.9`. The workflow finds the image built from that commit, verifies private access and deploys the digest using the current Kubernetes manifests.

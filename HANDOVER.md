@@ -10,6 +10,8 @@ One Kubernetes Deployment runs an nginx image with both editions of one commit. 
 
 The release workflow verifies the public route, the redirect and the presenter authentication challenge after rollout. See [deployment setup](deploy/README.md) to recreate it elsewhere.
 
+The **Deploy only** workflow accepts an existing `v*` tag from the default branch history. It uses the tag's commit to find the published GHCR image, then shares the digest verification and rollout workflow with **Build and deploy**. This supports redeploying a version without rebuilding it.
+
 Locally verified the authenticated presenter and assets, public note removal, `presenterOnly` filtering for both page and import frontmatter, presenter-origin sync and the sample bcrypt login. Both refreshed PDFs have clickable seminar links on slides 1 and 40, and the Astro build includes the DOI link in the seminar entry.
 
 After disabling the public presenter console, rebuilt the combined image and verified public presenter and notes URLs return 404, private routes and assets require login, and authenticated presenter clicks sync forward and backward to the projector. Chromium and both PDF exports verified the complete `Slides:` link.
@@ -37,7 +39,7 @@ Sebastian met with his advisor and incorporated the feedback. The current deck p
 | 36–40 | Strengths, weaknesses, AI disclosure, running-time example and summary | On Weaknesses, discuss the lack of comparative benchmarks or cross-language validation before the final parser point and its reveal. Slide 38 gives the disclosure. Slide 39 ties the calculator to let-insertion, 2-CPS, CSE and DCE. Leave Summary on screen for discussion |
 | 41–43 | References, Functional Pearl, Motivation for 2-CPS transformation | Optional backup. The presenter’s Backup jump opens References. Slide 43 summarizes the tail-call transformation and staged call-by-value in a non-strict host |
 
-Fresh profiles start in **Short** mode. **G** opens any numbered slide. **Jump to…** on the presenter toolbar selects a chapter, even an optional one. **Full** makes the whole optimization sequence available for sequential rehearsal. In Short, jumping into an optional run and then advancing skips its other optional pages. Switch to Full to present several in order. The native next preview, swipe and stock toolbar arrows follow physical order; use the keyboard/remote or custom short arrows when skipping.
+Fresh profiles start in **Short** mode. **G** opens any numbered slide. **Jump to…** on the presenter toolbar selects the title slide or a chapter, including optional material. **Full** makes the whole optimization sequence available for sequential rehearsal. In Short, jumping into an optional run and then advancing skips its other optional pages. Switch to Full to present several in order. The native next preview, swipe and stock toolbar arrows follow physical order. Use the keyboard, remote or custom short arrows when skipping.
 
 ## Sources and transcription
 
